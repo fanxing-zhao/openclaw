@@ -1,11 +1,21 @@
 {
-  "fallbackKeys": [],
-  "generatedAt": "2026-07-01T10:32:31.526Z",
+  "fallbackKeys": [
+    "agents.roleEditor.adminRequired",
+    "agents.roleEditor.purposeAGENTS",
+    "agents.roleEditor.purposeIDENTITY",
+    "agents.roleEditor.purposeSOUL",
+    "agents.roleEditor.selectFile",
+    "agents.roleEditor.subtitle",
+    "agents.roleEditor.title",
+    "agents.skillWorkshop.adminRequired",
+    "agents.tabs.role"
+  ],
+  "generatedAt": "2026-07-03T09:04:29.140Z",
   "locale": "ar",
   "model": "claude-opus-4-8",
   "provider": "anthropic",
-  "sourceHash": "234bc2c00f309d086f9b545f11736fafab8d3f127c441d839695beeee014a53d",
-  "totalKeys": 1421,
+  "sourceHash": "f27933e21ea7ae3df35e484aa8994c222f60ae4cbacdb5735dafd67e7b522b3b",
+  "totalKeys": 1430,
   "translatedKeys": 1421,
   "workflow": 1
 }

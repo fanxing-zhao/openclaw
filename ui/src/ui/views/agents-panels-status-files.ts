@@ -697,3 +697,304 @@ export function renderAgentFiles(params: {
     </section>
   `;
 }
+
+const ROLE_FILE_PURPOSE: Record<string, string> = {
+  "SOUL.md": "agents.roleEditor.purposeSOUL",
+  "IDENTITY.md": "agents.roleEditor.purposeIDENTITY",
+  "AGENTS.md": "agents.roleEditor.purposeAGENTS",
+};
+
+const ROLE_FILE_ALLOWLIST = new Set(Object.keys(ROLE_FILE_PURPOSE));
+
+export function renderAgentRoleEditor(params: {
+  agentId: string;
+  agentFilesList: AgentsFilesListResult | null;
+  agentFilesLoading: boolean;
+  agentFilesError: string | null;
+  agentFileActive: string | null;
+  agentFileContents: Record<string, string>;
+  agentFileDrafts: Record<string, string>;
+  agentFileSaving: boolean;
+  canAdminMutate: boolean;
+  onLoadFiles: (agentId: string) => void;
+  onSelectFile: (name: string) => void;
+  onFileDraftChange: (name: string, content: string) => void;
+  onFileReset: (name: string) => void;
+  onFileSave: (name: string) => void;
+}) {
+  const list = params.agentFilesList?.agentId === params.agentId ? params.agentFilesList : null;
+  const allFiles = list?.files ?? [];
+  const roleFiles = allFiles.filter((file) => ROLE_FILE_ALLOWLIST.has(file.name));
+
+  // Default to first role file if no active selection or active is not a role file
+  const active =
+    params.agentFileActive && ROLE_FILE_ALLOWLIST.has(params.agentFileActive)
+      ? params.agentFileActive
+      : null;
+  const activeEntry = active ? (roleFiles.find((file) => file.name === active) ?? null) : null;
+  const baseContent = active ? (params.agentFileContents[active] ?? "") : "";
+  const draft = active ? (params.agentFileDrafts[active] ?? baseContent) : "";
+  const isDirty = active ? draft !== baseContent : false;
+  const previewHtml = activeEntry
+    ? applyPreviewTheme(marked.parse(draft, { gfm: true, breaks: true }) as string, {
+        sanitize: (h: string) => DOMPurify.sanitize(h),
+      })
+    : "";
+  const draftByteSize = formatBytes(new TextEncoder().encode(draft).length);
+  const draftWordCount = countWords(draft);
+  const draftLineCount = countLines(draft);
+  const activePathLabel = activeEntry
+    ? formatWorkspaceRelativePath(activeEntry.path, list?.workspace)
+    : "";
+  const previewTitleId = activeEntry ? `role-file-preview-title-${toDomId(activeEntry.name)}` : "";
+  const previewStatusLabel = activeEntry?.missing
+    ? t("agents.files.willCreateOnSave")
+    : isDirty
+      ? t("agents.files.liveDraftPreview")
+      : t("agents.files.savedPreview");
+  const previewStatusClass = activeEntry?.missing
+    ? "is-missing"
+    : isDirty
+      ? "is-dirty"
+      : "is-synced";
+  const previewUpdatedLabel = activeEntry?.updatedAtMs
+    ? t("agents.files.updated", { time: formatRelativeTimestamp(activeEntry.updatedAtMs) })
+    : activeEntry?.missing
+      ? t("agents.files.notCreatedYet")
+      : t("agents.files.updatedUnknown");
+
+  return html`
+    <section class="card">
+      <div class="row" style="justify-content: space-between;">
+        <div>
+          <div class="card-title">${t("agents.roleEditor.title")}</div>
+          <div class="card-sub">${t("agents.roleEditor.subtitle")}</div>
+        </div>
+        <button
+          class="btn btn--sm"
+          ?disabled=${params.agentFilesLoading}
+          @click=${() => params.onLoadFiles(params.agentId)}
+        >
+          ${params.agentFilesLoading ? t("common.loading") : t("common.refresh")}
+        </button>
+      </div>
+      ${params.agentFilesError
+        ? html`<div class="callout danger" style="margin-top: 12px;">
+            ${params.agentFilesError}
+          </div>`
+        : nothing}
+      ${!list
+        ? html`
+            <div class="callout info" style="margin-top: 12px">${t("agents.files.loadHint")}</div>
+          `
+        : roleFiles.length === 0
+          ? html` <div class="muted" style="margin-top: 16px">${t("agents.files.empty")}</div> `
+          : html`
+              <div class="agent-tabs" style="margin-top: 14px;">
+                ${roleFiles.map((file) => {
+                  const isActive = active === file.name;
+                  const label = file.name.replace(/\.md$/i, "");
+                  return html`
+                    <button
+                      class="agent-tab ${isActive ? "active" : ""} ${file.missing
+                        ? "agent-tab--missing"
+                        : ""}"
+                      @click=${() => params.onSelectFile(file.name)}
+                    >
+                      ${label}${file.missing
+                        ? html` <span class="agent-tab-badge">${t("agents.files.missing")}</span> `
+                        : nothing}
+                    </button>
+                  `;
+                })}
+              </div>
+              ${!activeEntry
+                ? html`
+                    <div class="muted" style="margin-top: 16px">
+                      ${t("agents.roleEditor.selectFile")}
+                    </div>
+                  `
+                : html`
+                    <div class="agent-file-header" style="margin-top: 14px;">
+                      <div>
+                        <div class="agent-file-sub mono">${activeEntry.path}</div>
+                        <div class="muted" style="margin-top: 4px; font-size: 13px;">
+                          ${t(ROLE_FILE_PURPOSE[activeEntry.name] ?? "")}
+                        </div>
+                      </div>
+                      <div class="agent-file-actions">
+                        <button
+                          class="btn btn--sm"
+                          title=${t("agents.files.previewMarkdownTitle")}
+                          @click=${(e: Event) => {
+                            const btn = e.currentTarget as HTMLElement;
+                            const dialog = btn.closest(".card")?.querySelector("dialog");
+                            if (dialog) {
+                              dialog.showModal();
+                            }
+                          }}
+                        >
+                          ${icons.eye} ${t("agents.files.preview")}
+                        </button>
+                        <button
+                          class="btn btn--sm"
+                          ?disabled=${!isDirty || !params.canAdminMutate}
+                          @click=${() => params.onFileReset(activeEntry.name)}
+                        >
+                          ${t("common.reset")}
+                        </button>
+                        <button
+                          class="btn btn--sm primary"
+                          ?disabled=${params.agentFileSaving || !isDirty || !params.canAdminMutate}
+                          @click=${() => params.onFileSave(activeEntry.name)}
+                        >
+                          ${params.agentFileSaving ? t("common.saving") : t("common.save")}
+                        </button>
+                      </div>
+                    </div>
+                    ${!params.canAdminMutate
+                      ? html`
+                          <div class="callout warn" style="margin-top: 10px">
+                            ${t("agents.roleEditor.adminRequired")}
+                          </div>
+                        `
+                      : nothing}
+                    ${activeEntry.missing
+                      ? html`
+                          <div class="callout info" style="margin-top: 10px">
+                            ${t("agents.files.missingHint")}
+                          </div>
+                        `
+                      : nothing}
+                    <label class="field agent-file-field" style="margin-top: 12px;">
+                      <span>${t("agents.files.content")}</span>
+                      <textarea
+                        class="agent-file-textarea"
+                        .value=${draft}
+                        @input=${(e: Event) =>
+                          params.onFileDraftChange(
+                            activeEntry.name,
+                            (e.target as HTMLTextAreaElement).value,
+                          )}
+                      ></textarea>
+                    </label>
+                    <dialog
+                      class="md-preview-dialog"
+                      aria-labelledby=${previewTitleId}
+                      @click=${(e: Event) => {
+                        const dialog = e.currentTarget as HTMLDialogElement;
+                        if (e.target === dialog) {
+                          dialog.close();
+                        }
+                      }}
+                      @close=${(e: Event) => {
+                        const dialog = e.currentTarget as HTMLElement;
+                        dialog
+                          .querySelector(".md-preview-dialog__panel")
+                          ?.classList.remove("fullscreen");
+                        setPreviewExpandButtonState(
+                          dialog.querySelector(".md-preview-expand-btn"),
+                          false,
+                        );
+                      }}
+                    >
+                      <div class="md-preview-dialog__panel">
+                        <div class="md-preview-dialog__header">
+                          <div class="md-preview-dialog__header-main">
+                            <div class="md-preview-dialog__eyebrow">
+                              ${icons.scrollText}
+                              <span>${getExtensionLabel(activeEntry.name)}</span>
+                            </div>
+                            <div class="md-preview-dialog__title-wrap">
+                              <div
+                                id=${previewTitleId}
+                                class="md-preview-dialog__title"
+                                translate="no"
+                              >
+                                ${activeEntry.name}
+                              </div>
+                              <div class="md-preview-dialog__path mono" translate="no">
+                                ${activePathLabel}
+                              </div>
+                            </div>
+                          </div>
+                          <div class="md-preview-dialog__actions">
+                            <button
+                              type="button"
+                              class="btn btn--sm md-preview-icon-btn md-preview-expand-btn"
+                              title=${t("agents.files.expandPreview")}
+                              aria-label=${t("agents.files.expandPreview")}
+                              aria-pressed="false"
+                              @click=${(e: Event) => {
+                                const btn = e.currentTarget as HTMLElement;
+                                const panel = btn.closest(".md-preview-dialog__panel");
+                                if (!panel) {
+                                  return;
+                                }
+                                const isFullscreen = panel.classList.toggle("fullscreen");
+                                setPreviewExpandButtonState(btn, isFullscreen);
+                              }}
+                            >
+                              <span class="when-normal" aria-hidden="true">${icons.maximize}</span
+                              ><span class="when-fullscreen" aria-hidden="true"
+                                >${icons.minimize}</span
+                              >
+                            </button>
+                            <button
+                              type="button"
+                              class="btn btn--sm md-preview-icon-btn"
+                              title=${t("agents.files.editFile")}
+                              aria-label=${t("agents.files.editFile")}
+                              @click=${(e: Event) => {
+                                (e.currentTarget as HTMLElement).closest("dialog")?.close();
+                                const textarea =
+                                  document.querySelector<HTMLElement>(".agent-file-textarea");
+                                textarea?.focus();
+                              }}
+                            >
+                              <span aria-hidden="true">${icons.edit}</span>
+                            </button>
+                            <button
+                              type="button"
+                              class="btn btn--sm md-preview-icon-btn"
+                              title=${t("agents.files.closePreview")}
+                              aria-label=${t("agents.files.closePreview")}
+                              @click=${(e: Event) => {
+                                (e.currentTarget as HTMLElement).closest("dialog")?.close();
+                              }}
+                            >
+                              <span aria-hidden="true">${icons.x}</span>
+                            </button>
+                          </div>
+                        </div>
+                        <div class="md-preview-dialog__meta">
+                          <div class="md-preview-dialog__chip ${previewStatusClass}">
+                            <strong>${previewStatusLabel}</strong>
+                          </div>
+                          <div class="md-preview-dialog__chip">
+                            <strong>${estimateReadingTimeLabel(draftWordCount)}</strong>
+                            <span
+                              >${t("agents.files.words", { count: String(draftWordCount) })}</span
+                            >
+                          </div>
+                          <div class="md-preview-dialog__chip">
+                            <strong>${draftLineCount}</strong>
+                            <span>${t("agents.files.lines")}</span>
+                          </div>
+                          <div class="md-preview-dialog__chip">
+                            <strong>${draftByteSize}</strong>
+                            <span>${previewUpdatedLabel}</span>
+                          </div>
+                        </div>
+                        <div class="md-preview-dialog__body">
+                          <article class="md-preview-dialog__reader sidebar-markdown">
+                            ${unsafeHTML(previewHtml)}
+                          </article>
+                        </div>
+                      </div>
+                    </dialog>
+                  `}
+            `}
+    </section>
+  `;
+}

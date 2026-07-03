@@ -52,7 +52,7 @@ vi.mock("../ui/src/ui/controllers/cron.ts", () => ({
 
 import { refreshActiveTab } from "../ui/src/ui/app-settings.ts";
 
-type AgentsPanel = "overview" | "files" | "tools" | "skills" | "channels" | "cron";
+type AgentsPanel = "overview" | "files" | "tools" | "skills" | "channels" | "cron" | "role";
 
 function createHost(agentsPanel: AgentsPanel): Parameters<typeof refreshActiveTab>[0] {
   return {

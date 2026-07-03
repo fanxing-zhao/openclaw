@@ -255,6 +255,7 @@ export const zh_CN: TranslationMap = {
     tabs: {
       overview: "概览",
       files: "文件",
+      role: "Role",
       tools: "工具",
       skills: "技能",
       channels: "频道",
@@ -296,6 +297,20 @@ export const zh_CN: TranslationMap = {
       agentJobsSubtitle: "面向此代理的计划任务。",
       noJobs: "未分配任务。",
       runNow: "立即运行",
+    },
+    roleEditor: {
+      title: "Role Editor",
+      subtitle: "Define your agent's personality, operating instructions, and identity.",
+      purposeSOUL: "Persona, tone, and boundaries. Controls how your agent sounds and feels.",
+      purposeIDENTITY: "The agent's name, vibe, and emoji set during bootstrap.",
+      purposeAGENTS: "Operating instructions, rules, and how the agent should use memory.",
+      selectFile: "Select a role file to edit.",
+      adminRequired:
+        "Editing role files requires operator.admin scope. Contact your admin to request access.",
+    },
+    skillWorkshop: {
+      adminRequired:
+        "Creating and managing proposals requires operator.admin scope. Contact your admin to request access.",
     },
     files: {
       emptyDraft: "空草稿",

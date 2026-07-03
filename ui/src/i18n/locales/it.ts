@@ -257,6 +257,7 @@ export const it: TranslationMap = {
     tabs: {
       overview: "Panoramica",
       files: "File",
+      role: "Role",
       tools: "Strumenti",
       skills: "Skills",
       channels: "Canali",
@@ -298,6 +299,20 @@ export const it: TranslationMap = {
       agentJobsSubtitle: "Job pianificati destinati a questo agente.",
       noJobs: "Nessun job assegnato.",
       runNow: "Esegui ora",
+    },
+    roleEditor: {
+      title: "Role Editor",
+      subtitle: "Define your agent's personality, operating instructions, and identity.",
+      purposeSOUL: "Persona, tone, and boundaries. Controls how your agent sounds and feels.",
+      purposeIDENTITY: "The agent's name, vibe, and emoji set during bootstrap.",
+      purposeAGENTS: "Operating instructions, rules, and how the agent should use memory.",
+      selectFile: "Select a role file to edit.",
+      adminRequired:
+        "Editing role files requires operator.admin scope. Contact your admin to request access.",
+    },
+    skillWorkshop: {
+      adminRequired:
+        "Creating and managing proposals requires operator.admin scope. Contact your admin to request access.",
     },
     files: {
       emptyDraft: "Bozza vuota",

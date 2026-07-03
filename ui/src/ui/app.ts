@@ -480,7 +480,8 @@ export class OpenClawApp extends LitElement {
   @state() toolsEffectiveResultKey: string | null = null;
   @state() toolsEffectiveError: string | null = null;
   @state() toolsEffectiveResult: ToolsEffectiveResult | null = null;
-  @state() agentsPanel: "overview" | "files" | "tools" | "skills" | "channels" | "cron" = "files";
+  @state() agentsPanel: "overview" | "files" | "tools" | "skills" | "channels" | "cron" | "role" =
+    "files";
   @state() agentFilesLoading = false;
   @state() agentFilesError: string | null = null;
   @state() agentFilesList: AgentsFilesListResult | null = null;
@@ -684,6 +685,12 @@ export class OpenClawApp extends LitElement {
   @state() skillWorkshopQueueWidth = 360;
   @state() skillWorkshopMode: SkillWorkshopState["skillWorkshopMode"] = loadSkillWorkshopMode();
   @state() skillWorkshopUseCurrentChatForRevisions = loadSkillWorkshopUseCurrentChatForRevisions();
+  @state() skillWorkshopCreateOpen = false;
+  @state() skillWorkshopCreateName = "";
+  @state() skillWorkshopCreateDescription = "";
+  @state() skillWorkshopCreateContent = "";
+  @state() skillWorkshopCreateBusy = false;
+  @state() skillWorkshopCreateError: string | null = null;
 
   @state() healthLoading = false;
   @state() healthResult: HealthSummary | null = null;

@@ -112,7 +112,7 @@ type SettingsHost = {
   agentsList?: AgentsListResult | null;
   selectedAgentId?: string | null;
   agentsSelectedId?: string | null;
-  agentsPanel?: "overview" | "files" | "tools" | "skills" | "channels" | "cron";
+  agentsPanel?: "overview" | "files" | "tools" | "skills" | "channels" | "cron" | "role";
   pendingGatewayUrl?: string | null;
   systemThemeCleanup?: (() => void) | null;
   pendingGatewayToken?: string | null;
@@ -392,6 +392,7 @@ async function refreshAgentsTab(host: SettingsHost, app: SettingsAppHost) {
   void loadAgentIdentity(app, agentId);
   switch (host.agentsPanel) {
     case "files":
+    case "role":
       void loadAgentFiles(app, agentId);
       return;
     case "skills":

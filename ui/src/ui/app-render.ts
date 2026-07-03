@@ -133,10 +133,13 @@ import {
   toggleSessionCompactionCheckpoints,
 } from "./controllers/sessions.ts";
 import {
+  closeSkillWorkshopCreate,
   countSkillWorkshopProposals,
+  openSkillWorkshopCreate,
   requestSkillWorkshopRevision,
   runSkillWorkshopLifecycleAction,
   selectSkillWorkshopProposal,
+  submitSkillWorkshopCreate,
 } from "./controllers/skill-workshop.ts";
 import {
   closeClawHubDetail,
@@ -2164,6 +2167,7 @@ export function renderApp(state: AppViewState) {
     }
     switch (state.agentsPanel) {
       case "files":
+      case "role":
         void loadAgentFiles(state, agentId);
         return;
       case "skills":
@@ -3252,7 +3256,7 @@ export function renderApp(state: AppViewState) {
                 onSelectPanel: (panel) => {
                   state.agentsPanel = panel;
                   if (
-                    panel === "files" &&
+                    (panel === "files" || panel === "role") &&
                     resolvedAgentId &&
                     state.agentFilesList?.agentId !== resolvedAgentId
                   ) {
@@ -3479,6 +3483,7 @@ export function renderApp(state: AppViewState) {
                   }
                   updateConfigFormValue(state, basePathResult, { primary, fallbacks: normalized });
                 },
+                canAdminMutate: hasOperatorAdminAccess(auth),
                 onSetDefault: (agentId) => {
                   void setDefaultAgent(state, agentId);
                 },
@@ -3609,6 +3614,7 @@ export function renderApp(state: AppViewState) {
                 revisionKey: state.skillWorkshopRevisionKey,
                 revisionDraft: state.skillWorkshopRevisionDraft,
                 assistantName: state.assistantName,
+                canAdminMutate: hasOperatorAdminAccess(auth),
                 counts: countSkillWorkshopProposals(state.skillWorkshopProposals),
                 onStatusFilterChange: (status) => {
                   state.skillWorkshopStatusFilter = status;
@@ -3662,6 +3668,19 @@ export function renderApp(state: AppViewState) {
                   state.skillWorkshopFilePreviewKey = null;
                   state.skillWorkshopFilePreviewQuery = "";
                 },
+                createOpen: state.skillWorkshopCreateOpen,
+                createName: state.skillWorkshopCreateName,
+                createDescription: state.skillWorkshopCreateDescription,
+                createContent: state.skillWorkshopCreateContent,
+                createBusy: state.skillWorkshopCreateBusy,
+                createError: state.skillWorkshopCreateError,
+                onCreateOpen: () => openSkillWorkshopCreate(state),
+                onCreateClose: () => closeSkillWorkshopCreate(state),
+                onCreateNameChange: (value) => (state.skillWorkshopCreateName = value),
+                onCreateDescriptionChange: (value) =>
+                  (state.skillWorkshopCreateDescription = value),
+                onCreateContentChange: (value) => (state.skillWorkshopCreateContent = value),
+                onCreateSubmit: () => void submitSkillWorkshopCreate(state),
               });
             })
           : nothing}

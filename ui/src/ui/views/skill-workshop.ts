@@ -2,6 +2,7 @@
 import { html, nothing } from "lit";
 import { keyed } from "lit/directives/keyed.js";
 import { styleMap } from "lit/directives/style-map.js";
+import { t } from "../../i18n/index.ts";
 import "../components/file-preview-modal.ts";
 
 export type SkillWorkshopProposalStatus =
@@ -73,6 +74,7 @@ export type SkillWorkshopProps = {
   revisionKey: string | null;
   revisionDraft: string;
   assistantName: string;
+  canAdminMutate: boolean;
   counts: Record<SkillWorkshopStatusFilter, number>;
   onStatusFilterChange: (status: SkillWorkshopStatusFilter) => void;
   onQueryChange: (query: string) => void;
@@ -90,6 +92,18 @@ export type SkillWorkshopProps = {
   onRevisionSubmit: (key: string) => void;
   onPreviewFile: (key: string, path: string) => void;
   onClosePreview: () => void;
+  createOpen: boolean;
+  createName: string;
+  createDescription: string;
+  createContent: string;
+  createBusy: boolean;
+  createError: string | null;
+  onCreateOpen: () => void;
+  onCreateClose: () => void;
+  onCreateNameChange: (value: string) => void;
+  onCreateDescriptionChange: (value: string) => void;
+  onCreateContentChange: (value: string) => void;
+  onCreateSubmit: () => void;
 };
 
 const STATUS_TABS: SkillWorkshopStatusFilter[] = [
@@ -163,6 +177,7 @@ export function renderSkillWorkshop(props: SkillWorkshopProps) {
         `
       : nothing}
     ${revisionProposal ? renderRevisionDialog(props, revisionProposal) : nothing}
+    ${props.createOpen ? renderCreateDialog(props) : nothing}
   `;
 }
 
@@ -237,6 +252,120 @@ function renderRevisionDialog(props: SkillWorkshopProps, proposal: SkillWorkshop
   `;
 }
 
+function renderCreateDialog(props: SkillWorkshopProps) {
+  const canSubmit =
+    props.createName.trim().length > 0 &&
+    props.createDescription.trim().length > 0 &&
+    props.createContent.trim().length > 0 &&
+    !props.createBusy &&
+    props.canAdminMutate;
+
+  return html`
+    <div class="sw-revision-backdrop" role="presentation" @click=${props.onCreateClose}>
+      <section
+        class="sw-revision-dialog ${props.createBusy ? "sw-revision-dialog--sending" : ""}"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="sw-create-title"
+        @click=${(event: MouseEvent) => event.stopPropagation()}
+      >
+        <div class="sw-revision-dialog__head">
+          <div>
+            <div class="sw-revision-dialog__eyebrow">Skill Workshop</div>
+            <h2 id="sw-create-title">New Skill Proposal</h2>
+          </div>
+          <button
+            class="sw-revision-dialog__close"
+            title="Close"
+            aria-label="Close"
+            ?disabled=${props.createBusy}
+            @click=${props.onCreateClose}
+          >
+            ×
+          </button>
+        </div>
+        <p class="sw-revision-dialog__copy">
+          Create a pending skill proposal for review. It won't become live until you apply it.
+        </p>
+        ${!props.canAdminMutate
+          ? html`
+              <div class="callout warn" style="margin-bottom: 12px;">
+                ${t("agents.skillWorkshop.adminRequired")}
+              </div>
+            `
+          : nothing}
+        ${props.createError
+          ? html`<div class="sw-error" role="status" style="margin-bottom: 12px;">
+              ${props.createError}
+            </div>`
+          : nothing}
+        <label class="field" style="margin-bottom: 10px;">
+          <span>Skill Name</span>
+          <input
+            type="text"
+            class="sw-revision-dialog__input"
+            style="margin-top: 4px;"
+            placeholder="e.g. email-summarizer"
+            .value=${props.createName}
+            ?disabled=${props.createBusy || !props.canAdminMutate}
+            @input=${(event: Event) =>
+              props.onCreateNameChange((event.target as HTMLInputElement).value ?? "")}
+          />
+        </label>
+        <label class="field" style="margin-bottom: 10px;">
+          <span>Short Description</span>
+          <input
+            type="text"
+            class="sw-revision-dialog__input"
+            style="margin-top: 4px;"
+            placeholder="What the skill does in one line"
+            .value=${props.createDescription}
+            ?disabled=${props.createBusy || !props.canAdminMutate}
+            @input=${(event: Event) =>
+              props.onCreateDescriptionChange((event.target as HTMLInputElement).value ?? "")}
+          />
+        </label>
+        <label class="field" style="margin-bottom: 12px;">
+          <span>SKILL.md Content</span>
+          <textarea
+            class="sw-revision-dialog__input"
+            style="margin-top: 4px; min-height: 180px; resize: vertical;"
+            placeholder="Write the SKILL.md body…"
+            .value=${props.createContent}
+            ?disabled=${props.createBusy || !props.canAdminMutate}
+            @input=${(event: Event) =>
+              props.onCreateContentChange((event.target as HTMLTextAreaElement).value ?? "")}
+          ></textarea>
+        </label>
+        ${props.createBusy
+          ? html`
+              <div class="sw-revision-dialog__status" role="status">
+                <span class="sw-revision-dialog__status-dot" aria-hidden="true"></span>
+                <span>Creating proposal…</span>
+              </div>
+            `
+          : nothing}
+        <div class="sw-revision-dialog__actions">
+          <button
+            class="sw-btn sw-btn--ghost"
+            ?disabled=${props.createBusy}
+            @click=${props.onCreateClose}
+          >
+            Cancel
+          </button>
+          <button
+            class="sw-btn sw-btn--primary ${props.createBusy ? "is-busy" : ""}"
+            ?disabled=${!canSubmit}
+            @click=${props.onCreateSubmit}
+          >
+            ${props.createBusy ? "Creating…" : "Create Proposal"}
+          </button>
+        </div>
+      </section>
+    </div>
+  `;
+}
+
 function renderBoard(
   props: SkillWorkshopProps,
   filtered: SkillWorkshopProposal[],
@@ -246,6 +375,15 @@ function renderBoard(
   void filtered;
   return html`
     ${renderLifecycleTabs(props)}
+    <div style="display: flex; justify-content: flex-end; padding: 8px 0;">
+      <button
+        class="sw-btn sw-btn--primary"
+        ?disabled=${!props.canAdminMutate}
+        @click=${props.onCreateOpen}
+      >
+        + New Skill
+      </button>
+    </div>
     <div class="sw-triage" style=${styleMap({ "--sw-queue-width": `${props.queueWidth}px` })}>
       ${renderQueue(props, groups, selected)} ${renderQueueResizer(props)}
       ${selected ? renderDetail(props, selected) : renderEmpty(props)}
@@ -469,9 +607,16 @@ function renderActionNotice(notice: SkillWorkshopActionNotice) {
 
 function renderPendingActions(props: SkillWorkshopProps, proposal: SkillWorkshopProposal) {
   const busy = props.actionBusy?.key === proposal.key ? props.actionBusy.action : null;
-  const disabled = Boolean(props.actionBusy);
+  const disabled = Boolean(props.actionBusy) || !props.canAdminMutate;
   return html`
     <div class="sw-action-bar" aria-busy=${busy ? "true" : "false"}>
+      ${!props.canAdminMutate
+        ? html`
+            <div class="callout warn" style="margin-bottom: 10px;">
+              ${t("agents.skillWorkshop.adminRequired")}
+            </div>
+          `
+        : nothing}
       <button
         class="sw-btn sw-btn--primary ${busy === "apply" ? "is-busy" : ""}"
         ?disabled=${disabled}
@@ -633,6 +778,14 @@ function renderWorkshopEmptyState(props: SkillWorkshopProps) {
         <h2>No proposals yet</h2>
         <p>${assistantName} hasn't drafted any skill proposals.</p>
         <div class="sw-empty-state__footer">New proposals will appear here for review.</div>
+        <button
+          class="sw-btn sw-btn--primary"
+          style="margin-top: 16px;"
+          ?disabled=${!props.canAdminMutate}
+          @click=${props.onCreateOpen}
+        >
+          + New Skill
+        </button>
       </section>
     </div>
   `;

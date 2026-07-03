@@ -1,17 +1,26 @@
 {
   "fallbackKeys": [
+    "agents.roleEditor.adminRequired",
+    "agents.roleEditor.purposeAGENTS",
+    "agents.roleEditor.purposeIDENTITY",
+    "agents.roleEditor.purposeSOUL",
+    "agents.roleEditor.selectFile",
+    "agents.roleEditor.subtitle",
+    "agents.roleEditor.title",
+    "agents.skillWorkshop.adminRequired",
+    "agents.tabs.role",
     "chat.commentaryLabel",
     "chat.commentaryToggle",
     "chat.pairingQrExpired.badge",
     "chat.pairingQrExpired.reason",
     "chat.pairingQrExpired.title"
   ],
-  "generatedAt": "2026-07-01T10:12:10.727Z",
+  "generatedAt": "2026-07-03T09:04:31.439Z",
   "locale": "ru",
   "model": "gpt-5.5",
   "provider": "openai",
-  "sourceHash": "234bc2c00f309d086f9b545f11736fafab8d3f127c441d839695beeee014a53d",
-  "totalKeys": 1421,
+  "sourceHash": "f27933e21ea7ae3df35e484aa8994c222f60ae4cbacdb5735dafd67e7b522b3b",
+  "totalKeys": 1430,
   "translatedKeys": 1416,
   "workflow": 1
 }

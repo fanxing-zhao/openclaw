@@ -19,6 +19,7 @@ import {
   renderAgentFiles,
   renderAgentChannels,
   renderAgentCron,
+  renderAgentRoleEditor,
 } from "./agents-panels-status-files.ts";
 export type { AgentsPanel } from "./agents.types.ts";
 import { renderAgentTools, renderAgentSkills } from "./agents-panels-tools-skills.ts";
@@ -119,6 +120,7 @@ export type AgentsProps = {
   onAgentSkillsClear: (agentId: string) => void;
   onAgentSkillsDisableAll: (agentId: string) => void;
   onSetDefault: (agentId: string) => void;
+  canAdminMutate: boolean;
 };
 
 export function renderAgents(props: AgentsProps) {
@@ -264,6 +266,24 @@ export function renderAgents(props: AgentsProps) {
                     onFileSave: props.onFileSave,
                   })
                 : nothing}
+              ${props.activePanel === "role"
+                ? renderAgentRoleEditor({
+                    agentId: selectedAgent.id,
+                    agentFilesList: props.agentFiles.list,
+                    agentFilesLoading: props.agentFiles.loading,
+                    agentFilesError: props.agentFiles.error,
+                    agentFileActive: props.agentFiles.active,
+                    agentFileContents: props.agentFiles.contents,
+                    agentFileDrafts: props.agentFiles.drafts,
+                    agentFileSaving: props.agentFiles.saving,
+                    canAdminMutate: props.canAdminMutate,
+                    onLoadFiles: props.onLoadFiles,
+                    onSelectFile: props.onSelectFile,
+                    onFileDraftChange: props.onFileDraftChange,
+                    onFileReset: props.onFileReset,
+                    onFileSave: props.onFileSave,
+                  })
+                : nothing}
               ${props.activePanel === "tools"
                 ? renderAgentTools({
                     agentId: selectedAgent.id,
@@ -357,6 +377,7 @@ function renderAgentTabs(
   const tabs: Array<{ id: AgentsPanel; label: string }> = [
     { id: "overview", label: t("agents.tabs.overview") },
     { id: "files", label: t("agents.tabs.files") },
+    { id: "role", label: t("agents.tabs.role") },
     { id: "tools", label: t("agents.tabs.tools") },
     { id: "skills", label: t("agents.tabs.skills") },
     { id: "channels", label: t("agents.tabs.channels") },

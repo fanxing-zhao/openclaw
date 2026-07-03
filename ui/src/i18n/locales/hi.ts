@@ -257,6 +257,7 @@ export const hi: TranslationMap = {
     tabs: {
       overview: "ओवरव्यू",
       files: "फ़ाइलें",
+      role: "Role",
       tools: "टूल्स",
       skills: "स्किल्स",
       channels: "चैनल",
@@ -298,6 +299,20 @@ export const hi: TranslationMap = {
       agentJobsSubtitle: "इस एजेंट को लक्षित करने वाली शेड्यूल की गई जॉब्स।",
       noJobs: "कोई जॉब असाइन नहीं की गई।",
       runNow: "अभी चलाएँ",
+    },
+    roleEditor: {
+      title: "Role Editor",
+      subtitle: "Define your agent's personality, operating instructions, and identity.",
+      purposeSOUL: "Persona, tone, and boundaries. Controls how your agent sounds and feels.",
+      purposeIDENTITY: "The agent's name, vibe, and emoji set during bootstrap.",
+      purposeAGENTS: "Operating instructions, rules, and how the agent should use memory.",
+      selectFile: "Select a role file to edit.",
+      adminRequired:
+        "Editing role files requires operator.admin scope. Contact your admin to request access.",
+    },
+    skillWorkshop: {
+      adminRequired:
+        "Creating and managing proposals requires operator.admin scope. Contact your admin to request access.",
     },
     files: {
       emptyDraft: "खाली ड्राफ़्ट",

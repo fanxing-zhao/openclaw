@@ -4629,7 +4629,7 @@
       "text": "Previous"
     },
     {
-      "count": 1,
+      "count": 2,
       "kind": "html-attribute",
       "name": "aria-label",
       "path": "ui/src/ui/views/skill-workshop.ts",
@@ -4654,6 +4654,13 @@
       "kind": "html-attribute",
       "name": "placeholder",
       "path": "ui/src/ui/views/skill-workshop.ts",
+      "text": "e.g. email-summarizer"
+    },
+    {
+      "count": 1,
+      "kind": "html-attribute",
+      "name": "placeholder",
+      "path": "ui/src/ui/views/skill-workshop.ts",
       "text": "Example: Make this use Gmail labels instead of unread search, and add a safer dry-run step."
     },
     {
@@ -4665,6 +4672,20 @@
     },
     {
       "count": 1,
+      "kind": "html-attribute",
+      "name": "placeholder",
+      "path": "ui/src/ui/views/skill-workshop.ts",
+      "text": "What the skill does in one line"
+    },
+    {
+      "count": 1,
+      "kind": "html-attribute",
+      "name": "placeholder",
+      "path": "ui/src/ui/views/skill-workshop.ts",
+      "text": "Write the SKILL.md body…"
+    },
+    {
+      "count": 2,
       "kind": "html-attribute",
       "name": "title",
       "path": "ui/src/ui/views/skill-workshop.ts",
@@ -4690,6 +4711,13 @@
       "name": "text",
       "path": "ui/src/ui/views/skill-workshop.ts",
       "text": "· click to preview"
+    },
+    {
+      "count": 2,
+      "kind": "html-text",
+      "name": "text",
+      "path": "ui/src/ui/views/skill-workshop.ts",
+      "text": "+ New Skill"
     },
     {
       "count": 1,
@@ -4720,11 +4748,25 @@
       "text": "Browse what's already applied."
     },
     {
-      "count": 1,
+      "count": 2,
       "kind": "html-text",
       "name": "text",
       "path": "ui/src/ui/views/skill-workshop.ts",
       "text": "Cancel"
+    },
+    {
+      "count": 1,
+      "kind": "html-text",
+      "name": "text",
+      "path": "ui/src/ui/views/skill-workshop.ts",
+      "text": "Create a pending skill proposal for review. It won't become live until you apply it."
+    },
+    {
+      "count": 1,
+      "kind": "html-text",
+      "name": "text",
+      "path": "ui/src/ui/views/skill-workshop.ts",
+      "text": "Creating proposal…"
     },
     {
       "count": 1,
@@ -4753,6 +4795,13 @@
       "name": "text",
       "path": "ui/src/ui/views/skill-workshop.ts",
       "text": "New proposals will appear here for review."
+    },
+    {
+      "count": 1,
+      "kind": "html-text",
+      "name": "text",
+      "path": "ui/src/ui/views/skill-workshop.ts",
+      "text": "New Skill Proposal"
     },
     {
       "count": 1,
@@ -4794,7 +4843,28 @@
       "kind": "html-text",
       "name": "text",
       "path": "ui/src/ui/views/skill-workshop.ts",
+      "text": "Short Description"
+    },
+    {
+      "count": 1,
+      "kind": "html-text",
+      "name": "text",
+      "path": "ui/src/ui/views/skill-workshop.ts",
+      "text": "Skill Name"
+    },
+    {
+      "count": 2,
+      "kind": "html-text",
+      "name": "text",
+      "path": "ui/src/ui/views/skill-workshop.ts",
       "text": "Skill Workshop"
+    },
+    {
+      "count": 1,
+      "kind": "html-text",
+      "name": "text",
+      "path": "ui/src/ui/views/skill-workshop.ts",
+      "text": "SKILL.md Content"
     },
     {
       "count": 1,

@@ -104,6 +104,12 @@ export type SkillWorkshopState = {
   skillWorkshopQueueWidth: number;
   skillWorkshopMode: SkillWorkshopMode;
   skillWorkshopUseCurrentChatForRevisions: boolean;
+  skillWorkshopCreateOpen: boolean;
+  skillWorkshopCreateName: string;
+  skillWorkshopCreateDescription: string;
+  skillWorkshopCreateContent: string;
+  skillWorkshopCreateBusy: boolean;
+  skillWorkshopCreateError: string | null;
 };
 
 function getErrorMessage(err: unknown): string {
@@ -133,6 +139,7 @@ function resetSkillWorkshopAgentScope(state: SkillWorkshopState, agentId: string
   state.skillWorkshopRevisionDraft = "";
   state.skillWorkshopFilePreviewKey = null;
   state.skillWorkshopFilePreviewQuery = "";
+  resetSkillWorkshopCreateFields(state, false);
 }
 
 function parseDateMs(value: string | undefined): number {
@@ -499,5 +506,59 @@ export async function requestSkillWorkshopRevision(
     ) {
       state.skillWorkshopActionBusy = null;
     }
+  }
+}
+
+function resetSkillWorkshopCreateFields(state: SkillWorkshopState, open: boolean): void {
+  state.skillWorkshopCreateOpen = open;
+  state.skillWorkshopCreateName = "";
+  state.skillWorkshopCreateDescription = "";
+  state.skillWorkshopCreateContent = "";
+  state.skillWorkshopCreateBusy = false;
+  state.skillWorkshopCreateError = null;
+}
+
+export function openSkillWorkshopCreate(state: SkillWorkshopState): void {
+  resetSkillWorkshopCreateFields(state, true);
+}
+
+export function closeSkillWorkshopCreate(state: SkillWorkshopState): void {
+  resetSkillWorkshopCreateFields(state, false);
+}
+
+export async function submitSkillWorkshopCreate(state: SkillWorkshopState): Promise<void> {
+  if (!state.client || !state.connected || state.skillWorkshopCreateBusy) {
+    return;
+  }
+  const name = state.skillWorkshopCreateName.trim();
+  const description = state.skillWorkshopCreateDescription.trim();
+  const content = state.skillWorkshopCreateContent.trim();
+  if (!name || !description || !content) {
+    return;
+  }
+  state.skillWorkshopCreateBusy = true;
+  state.skillWorkshopCreateError = null;
+  try {
+    const result = await state.client.request<{ proposal?: { id: string } }>(
+      "skills.proposals.create",
+      {
+        ...skillWorkshopAgentParams(state),
+        name,
+        description,
+        content,
+      },
+    );
+    if (result?.proposal?.id) {
+      // Set selected key first so loadSkillWorkshopProposals's internal
+      // detail load targets the new proposal, avoiding a redundant fetch.
+      state.skillWorkshopSelectedKey = result.proposal.id;
+      state.skillWorkshopLoaded = false;
+      await loadSkillWorkshopProposals(state, { force: true });
+    }
+    resetSkillWorkshopCreateFields(state, false);
+  } catch (err) {
+    state.skillWorkshopCreateError = getErrorMessage(err);
+  } finally {
+    state.skillWorkshopCreateBusy = false;
   }
 }
