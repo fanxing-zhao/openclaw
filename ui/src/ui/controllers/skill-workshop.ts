@@ -534,6 +534,7 @@ export async function submitSkillWorkshopCreate(state: SkillWorkshopState): Prom
   const description = state.skillWorkshopCreateDescription.trim();
   const content = state.skillWorkshopCreateContent.trim();
   if (!name || !description || !content) {
+    state.skillWorkshopCreateError = "Name, description, and content are required.";
     return;
   }
   state.skillWorkshopCreateBusy = true;
