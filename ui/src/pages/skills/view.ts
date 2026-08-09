@@ -22,6 +22,7 @@ import {
   type ClawHubSkillDetail,
   type SkillMessageMap,
 } from "../../lib/skills/index.ts";
+import { renderSkillEditor } from "./skill-editor.ts";
 import { normalizeLowercaseStringOrEmpty } from "../../lib/string-coerce.ts";
 
 function safeExternalHref(raw?: string): string | null {
@@ -85,6 +86,12 @@ type SkillsProps = {
     acknowledgeVersion?: string;
     acknowledgeLabel?: string;
   } | null;
+  skillContentEditKey: string | null;
+  skillContentValue: string;
+  skillContentOriginal: string;
+  skillContentLoading: boolean;
+  skillContentSaving: boolean;
+  skillContentError: string | null;
   onFilterChange: (next: string) => void;
   onAgentChange: (agentId: string) => void;
   onStatusFilterChange: (next: SkillsStatusFilter) => void;
@@ -96,6 +103,10 @@ type SkillsProps = {
   onDetailOpen: (skillKey: string) => void;
   onDetailClose: () => void;
   onDetailTabChange: (tab: SkillDetailTab) => void;
+  onEditContentOpen: (skillKey: string) => void;
+  onEditContentChange: (value: string) => void;
+  onEditContentCancel: () => void;
+  onEditContentSave: () => void;
   onClawHubQueryChange: (query: string) => void;
   onClawHubDetailOpen: (slug: string) => void;
   onClawHubDetailClose: () => void;
@@ -651,6 +662,8 @@ function renderSkillDetail(skill: SkillStatusEntry, props: SkillsProps) {
               `
             : nothing}
 
+          ${renderSkillContentSection(skill, props)}
+
           <div style="display: flex; align-items: center; gap: 12px;">
             <label class="skill-toggle-wrap">
               <input
@@ -738,6 +751,38 @@ function renderSkillDetail(skill: SkillStatusEntry, props: SkillsProps) {
         </div>
       </div>
     </dialog>
+  `;
+}
+
+function renderSkillContentSection(skill: SkillStatusEntry, props: SkillsProps) {
+  // Only workspace skills are editable: skills.read/write resolve to
+  // <workspaceDir>/skills, so bundled/registry sources have no writable file
+  // and read returns NOT_FOUND.
+  if (skill.source !== "openclaw-workspace") {
+    return nothing;
+  }
+  const editing = props.skillContentEditKey === skill.skillKey;
+  return html`
+    <div style="border-top: 1px solid var(--border); padding-top: 12px;">
+      ${editing
+        ? renderSkillEditor({
+            loading: props.skillContentLoading,
+            saving: props.skillContentSaving,
+            error: props.skillContentError,
+            value: props.skillContentValue,
+            original: props.skillContentOriginal,
+            onChange: props.onEditContentChange,
+            onSave: props.onEditContentSave,
+            onCancel: props.onEditContentCancel,
+          })
+        : html`<button
+            class="btn"
+            ?disabled=${!props.connected}
+            @click=${() => props.onEditContentOpen(skill.skillKey)}
+          >
+            Edit content
+          </button>`}
+    </div>
   `;
 }
 

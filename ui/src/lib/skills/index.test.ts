@@ -57,6 +57,12 @@ function createState(): { state: SkillsState; request: ReturnType<typeof vi.fn<T
     skillCardContentKeys: {},
     skillCardLoadingKey: null,
     skillCardErrors: {},
+    skillContentEditKey: null,
+    skillContentValue: "",
+    skillContentOriginal: "",
+    skillContentLoading: false,
+    skillContentSaving: false,
+    skillContentError: null,
   };
   return { state, request };
 }

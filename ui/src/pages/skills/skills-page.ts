@@ -8,15 +8,19 @@ import { applicationContext, type ApplicationContext } from "../../app/context.t
 import { renderSettingsWorkspace } from "../../components/settings-workspace.ts";
 import {
   closeClawHubDetail,
+  closeSkillContentEditor,
   installFromClawHub,
   installSkill,
   loadClawHubDetail,
   loadSkillCard,
   loadSkills,
+  openSkillContentEditor,
   reconcileSkillsAgentId,
   saveSkillApiKey,
+  saveSkillContent,
   searchClawHub,
   setClawHubSearchQuery,
+  setSkillContentValue,
   setSkillsAgentId,
   updateSkillEdit,
   updateSkillEnabled,
@@ -85,6 +89,12 @@ class SkillsPage extends LitElement {
   @state() skillCardContentKeys: Record<string, string> = {};
   @state() skillCardLoadingKey: string | null = null;
   @state() skillCardErrors: Record<string, string> = {};
+  @state() skillContentEditKey: string | null = null;
+  @state() skillContentValue = "";
+  @state() skillContentOriginal = "";
+  @state() skillContentLoading = false;
+  @state() skillContentSaving = false;
+  @state() skillContentError: string | null = null;
 
   private stopGatewaySubscription?: () => void;
   private stopAgentsSubscription?: () => void;
@@ -171,6 +181,12 @@ class SkillsPage extends LitElement {
     this.skillCardContentKeys = {};
     this.skillCardLoadingKey = null;
     this.skillCardErrors = {};
+    this.skillContentEditKey = null;
+    this.skillContentValue = "";
+    this.skillContentOriginal = "";
+    this.skillContentLoading = false;
+    this.skillContentSaving = false;
+    this.skillContentError = null;
   }
 
   private applyRouteData() {
@@ -311,6 +327,12 @@ class SkillsPage extends LitElement {
           clawhubDetailError: this.clawhubDetailError,
           clawhubInstallSlug: this.clawhubInstallSlug,
           clawhubInstallMessage: this.clawhubInstallMessage,
+          skillContentEditKey: this.skillContentEditKey,
+          skillContentValue: this.skillContentValue,
+          skillContentOriginal: this.skillContentOriginal,
+          skillContentLoading: this.skillContentLoading,
+          skillContentSaving: this.skillContentSaving,
+          skillContentError: this.skillContentError,
           onAgentChange: (agentId) => this.changeAgent(agentId),
           onFilterChange: (next) => (this.skillsFilter = next),
           onStatusFilterChange: (next) => (this.skillsStatusFilter = next),
@@ -324,8 +346,15 @@ class SkillsPage extends LitElement {
             this.skillsDetailKey = key;
             this.skillsDetailTab = "overview";
           },
-          onDetailClose: () => (this.skillsDetailKey = null),
+          onDetailClose: () => {
+            this.skillsDetailKey = null;
+            closeSkillContentEditor(this);
+          },
           onDetailTabChange: (tab) => this.changeDetailTab(tab),
+          onEditContentOpen: (key) => void openSkillContentEditor(this, key),
+          onEditContentChange: (value) => setSkillContentValue(this, value),
+          onEditContentCancel: () => closeSkillContentEditor(this),
+          onEditContentSave: () => void saveSkillContent(this),
           onClawHubQueryChange: (query) => this.changeClawHubQuery(query),
           onClawHubDetailOpen: (slug) => void loadClawHubDetail(this, slug),
           onClawHubDetailClose: () => closeClawHubDetail(this),

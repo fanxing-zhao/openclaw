@@ -108,6 +108,16 @@ export type SkillsState = {
   skillCardContentKeys: Record<string, string>;
   skillCardLoadingKey: string | null;
   skillCardErrors: Record<string, string>;
+  // Inline SKILL.md content editor state. Only skills with source
+  // "openclaw-workspace" are editable — they live under <workspaceDir>/skills,
+  // which is exactly what the skills.read/write handlers resolve to; other
+  // sources (bundled/registry) fail read with NOT_FOUND.
+  skillContentEditKey: string | null;
+  skillContentValue: string;
+  skillContentOriginal: string;
+  skillContentLoading: boolean;
+  skillContentSaving: boolean;
+  skillContentError: string | null;
 };
 
 type SkillMessage = {
@@ -266,10 +276,15 @@ export function setSkillsAgentId(state: SkillsState, agentId: string | null) {
   state.skillCardContentKeys = {};
   state.skillCardLoadingKey = null;
   state.skillCardErrors = {};
+  state.skillContentEditKey = null;
+  state.skillContentValue = "";
+  state.skillContentOriginal = "";
+  state.skillContentLoading = false;
+  state.skillContentSaving = false;
+  state.skillContentError = null;
 }
 
-export function reconcileSkillsAgentId(
-  state: SkillsState,
+export function reconcileSkillsAgentId(  state: SkillsState,
   agentsList: AgentsListResult | null | undefined,
 ) {
   if (
@@ -502,6 +517,116 @@ export async function saveSkillApiKey(state: SkillsState, skillKey: string) {
     },
     { refreshCurrentScopeOnStaleSuccess: true },
   );
+}
+
+/**
+ * Open the inline SKILL.md editor for a skill: fetch the current content via
+ * skills.read and prime the textarea. Only call for editable
+ * (source === "openclaw-workspace") skills — the handler resolves to
+ * <workspaceDir>/skills and fails NOT_FOUND for bundled/registry sources.
+ */
+export async function openSkillContentEditor(state: SkillsState, skillKey: string) {
+  if (!state.client || !state.connected) {
+    return;
+  }
+  // Re-opening the editor already loaded for this skill is a no-op.
+  if (
+    state.skillContentEditKey === skillKey &&
+    !state.skillContentLoading &&
+    state.skillContentValue !== ""
+  ) {
+    return;
+  }
+  const client = state.client;
+  const agentScope = captureSkillsAgentScope(state);
+  state.skillContentEditKey = skillKey;
+  state.skillContentValue = "";
+  state.skillContentOriginal = "";
+  state.skillContentLoading = true;
+  state.skillContentSaving = false;
+  state.skillContentError = null;
+  try {
+    const response = await client.request<{ content: string }>("skills.read", {
+      ...stateSkillsAgentParams(state),
+      skillKey,
+    });
+    if (!isSkillsAgentScopeCurrent(state, agentScope) || state.skillContentEditKey !== skillKey) {
+      return;
+    }
+    const content = typeof response?.content === "string" ? response.content : "";
+    state.skillContentValue = content;
+    state.skillContentOriginal = content;
+  } catch (err) {
+    if (isSkillsAgentScopeCurrent(state, agentScope) && state.skillContentEditKey === skillKey) {
+      state.skillContentError = getErrorMessage(err);
+    }
+  } finally {
+    if (isSkillsAgentScopeCurrent(state, agentScope) && state.skillContentEditKey === skillKey) {
+      state.skillContentLoading = false;
+    }
+  }
+}
+
+export function setSkillContentValue(state: SkillsState, value: string) {
+  if (state.skillContentEditKey) {
+    state.skillContentValue = value;
+  }
+}
+
+export function closeSkillContentEditor(state: SkillsState) {
+  state.skillContentEditKey = null;
+  state.skillContentValue = "";
+  state.skillContentOriginal = "";
+  state.skillContentLoading = false;
+  state.skillContentSaving = false;
+  state.skillContentError = null;
+}
+
+/**
+ * Save the edited SKILL.md via skills.write (update mode — requires the skill
+ * to already exist in the workspace). On success, refresh the report so the
+ * UI reflects the just-edited skill's current status.
+ */
+export async function saveSkillContent(state: SkillsState) {
+  const skillKey = state.skillContentEditKey;
+  if (!state.client || !state.connected || !skillKey || state.skillContentSaving) {
+    return;
+  }
+  const client = state.client;
+  const agentScope = captureSkillsAgentScope(state);
+  state.skillContentSaving = true;
+  state.skillContentError = null;
+  try {
+    await client.request<{ success: boolean }>("skills.write", {
+      ...stateSkillsAgentParams(state),
+      skillKey,
+      content: state.skillContentValue,
+    });
+    if (!isSkillsAgentScopeCurrent(state, agentScope)) {
+      return;
+    }
+    state.skillContentOriginal = state.skillContentValue;
+    setSkillMessage(state, skillKey, {
+      kind: "success",
+      message: "SKILL.md saved — agents reload this skill on their next session.",
+    });
+    // writeWorkspaceSkill already bumped the skills snapshot server-side; reload
+    // so the detail view shows the skill's current status after the edit.
+    await loadSkills(state);
+    if (!isSkillsAgentScopeCurrent(state, agentScope)) {
+      return;
+    }
+  } catch (err) {
+    if (isSkillsAgentScopeCurrent(state, agentScope) && state.skillContentEditKey === skillKey) {
+      const message = getErrorMessage(err);
+      state.skillContentError = message;
+      setSkillMessage(state, skillKey, { kind: "error", message });
+    }
+  } finally {
+    if (isSkillsAgentScopeCurrent(state, agentScope) && state.skillContentEditKey === skillKey) {
+      state.skillContentSaving = false;
+    }
+  }
 }
 
 export async function installSkill(
