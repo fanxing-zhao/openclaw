@@ -299,7 +299,7 @@ class AppSidebar extends LitElement {
             alt=""
             aria-hidden="true"
           />
-          ${this.collapsed ? nothing : html`<span class="sidebar-brand__title">OpenClaw</span>`}
+          ${this.collapsed ? nothing : html`<span class="sidebar-brand__title">联蔚数据</span>`}
         </div>
         <div class="sidebar-brand__actions">
           ${this.renderSearch()}
@@ -1655,7 +1655,7 @@ class AppSidebar extends LitElement {
         <img
           class="sidebar-native-brand"
           src="${controlUiPublicAssetPath("favicon.svg", this.basePath)}"
-          alt="OpenClaw"
+          alt="联蔚数据"
         />
         <div class="sidebar-shell">
           ${this.renderBrand()}

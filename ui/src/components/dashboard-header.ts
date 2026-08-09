@@ -46,10 +46,10 @@ class DashboardHeader extends LitElement {
                   href=${this.overviewHref}
                   @click=${this.handleOverviewClick}
                 >
-                  OpenClaw
+                  联蔚数据
                 </a>
               `
-            : html`<span class="dashboard-header__breadcrumb-link">OpenClaw</span>`}
+            : html`<span class="dashboard-header__breadcrumb-link">联蔚数据</span>`}
           ${agentLabel
             ? html`
                 <span class="dashboard-header__breadcrumb-segment">

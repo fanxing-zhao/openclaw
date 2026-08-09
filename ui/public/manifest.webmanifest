@@ -1,6 +1,6 @@
 {
-  "name": "OpenClaw Control",
-  "short_name": "OpenClaw",
+  "name": "联蔚数据 Control",
+  "short_name": "联蔚数据",
   "description": "Multi-channel AI gateway control panel",
   "start_url": "./",
   "display": "standalone",
