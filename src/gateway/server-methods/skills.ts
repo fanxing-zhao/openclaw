@@ -17,6 +17,8 @@ import {
   validateSkillsProposalsListParams,
   validateSkillsProposalUpdateParams,
   validateSkillsSearchParams,
+  validateSkillsReadParams,
+  validateSkillsWriteParams,
   validateSkillsSecurityVerdictsParams,
   validateSkillsSkillCardParams,
   validateSkillsStatusParams,
@@ -74,6 +76,9 @@ import type {
   RespondFn,
 } from "./types.js";
 import { assertValidParams, type Validator } from "./validation.js";
+
+import { writeWorkspaceSkill, readWorkspaceSkillFile } from "../../skills/lifecycle/workspace-skill-write.js";
+import { bumpSkillsSnapshotVersion } from "../../skills/runtime/refresh-state.js";
 
 function resolveSkillsAgentWorkspace(params: unknown, context: GatewayRequestContext) {
   const cfg = context.getRuntimeConfig();
@@ -776,4 +781,53 @@ export const skillsHandlers: GatewayRequestHandlers = {
       undefined,
     );
   },
+
+  "skills.read": async ({ params, respond, context }) => {
+    if (!assertValidParams(params, validateSkillsReadParams, "skills.read", respond)) {
+      return;
+    }
+    const resolved = resolveSkillsAgentWorkspace(params, context);
+    if (!resolved.ok) {
+      respond(false, undefined, resolved.error);
+      return;
+    }
+    const skillKey = (params as { skillKey: string }).skillKey;
+    const skillFilePath = `${resolved.workspaceDir}/skills/${skillKey}/SKILL.md`;
+    const content = await readWorkspaceSkillFile(skillFilePath);
+    if (content === null) {
+      respond(false, undefined, errorShape(ErrorCodes.NOT_FOUND, `skill "${skillKey}" not found`));
+      return;
+    }
+    respond(true, { content, skillKey, agentId: resolved.agentId }, undefined);
+  },
+  "skills.write": async ({ params, respond, context }) => {
+    if (!assertValidParams(params, validateSkillsWriteParams, "skills.write", respond)) {
+      return;
+    }
+    const resolved = resolveSkillsAgentWorkspace(params, context);
+    if (!resolved.ok) {
+      respond(false, undefined, resolved.error);
+      return;
+    }
+    const p = params as { skillKey: string; content: string };
+    const skillDir = `${resolved.workspaceDir}/skills/${p.skillKey}`;
+    const skillFile = `${skillDir}/SKILL.md`;
+    // Check skill exists (update mode requires existing file)
+    const existing = await readWorkspaceSkillFile(skillFile);
+    if (existing === null) {
+      respond(false, undefined, errorShape(ErrorCodes.NOT_FOUND, `skill "${p.skillKey}" not found — skills.write only supports updating existing skills`));
+      return;
+    }
+    await writeWorkspaceSkill({
+      workspaceDir: resolved.workspaceDir,
+      skillDir: `skills/${p.skillKey}`,
+      skillFile: `skills/${p.skillKey}/SKILL.md`,
+      content: p.content,
+      mode: "update" as const,
+      symlinkPolicy: { allowWrites: false, allowedTargetRealPaths: [] },
+    });
+    bumpSkillsSnapshotVersion();
+    respond(true, { success: true, skillKey: p.skillKey, agentId: resolved.agentId }, undefined);
+  },
+
 };

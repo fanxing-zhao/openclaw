@@ -537,6 +537,8 @@ export const coreGatewayHandlers: GatewayRequestHandlers = {
       "skills.skillCard",
       "skills.install",
       "skills.update",
+      "skills.read",
+      "skills.write",
       "skills.curator.status",
       "skills.curator.pin",
       "skills.curator.unpin",

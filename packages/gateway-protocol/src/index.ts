@@ -518,6 +518,10 @@ import {
   SkillsSkillCardResultSchema,
   type SkillsStatusParams,
   SkillsStatusParamsSchema,
+  type SkillsReadParams,
+  SkillsReadParamsSchema,
+  type SkillsWriteParams,
+  SkillsWriteParamsSchema,
   type SkillsUploadBeginParams,
   SkillsUploadBeginParamsSchema,
   type SkillsUploadChunkParams,
@@ -955,6 +959,9 @@ export const validateSkillsUploadCommitParams = lazyCompile<SkillsUploadCommitPa
 export const validateSkillsUpdateParams = lazyCompile<SkillsUpdateParams>(SkillsUpdateParamsSchema);
 export const validateSkillsSearchParams = lazyCompile<SkillsSearchParams>(SkillsSearchParamsSchema);
 export const validateSkillsDetailParams = lazyCompile<SkillsDetailParams>(SkillsDetailParamsSchema);
+
+export const validateSkillsReadParams = lazyCompile<SkillsReadParams>(SkillsReadParamsSchema);
+export const validateSkillsWriteParams = lazyCompile<SkillsWriteParams>(SkillsWriteParamsSchema);
 export const validateSkillsCuratorStatusParams = lazyCompile<SkillsCuratorStatusParams>(
   SkillsCuratorStatusParamsSchema,
 );

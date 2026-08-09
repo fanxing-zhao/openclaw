@@ -1077,3 +1077,21 @@ export const ToolsInvokeResultSchema = Type.Object(
   },
   { additionalProperties: false },
 );
+
+
+/** Params for skills.read — fetch SKILL.md content for a specific skill. */
+export const SkillsReadParamsSchema = Type.Object(
+  {
+    agentId: Type.Optional(NonEmptyString),
+    skillKey: NonEmptyString,
+  },
+  { additionalProperties: false },
+);
+export const SkillsWriteParamsSchema = Type.Object(
+  {
+    agentId: Type.Optional(NonEmptyString),
+    skillKey: NonEmptyString,
+    content: Type.String({ minLength: 1 }),
+  },
+  { additionalProperties: false },
+);
