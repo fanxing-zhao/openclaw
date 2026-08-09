@@ -8,6 +8,10 @@ import { icons } from "./icons.ts";
 
 const UPDATE_BANNER_DISMISS_KEY = "openclaw:control-ui:update-banner-dismissed:v1";
 
+// 联蔚数据 deployment: globally suppress the "update available" banner (upstream OpenClaw ships no
+// config switch to disable update notifications). Flip to `true` to restore the banner.
+const SHOW_UPDATE_AVAILABLE_BANNER = false;
+
 type DismissedUpdateBanner = {
   latestVersion: string;
   channel: string | null;
@@ -91,7 +95,8 @@ class UpdateBanner extends LitElement {
             ${props.statusBanner.text}
           </div>`
         : nothing}
-      ${updateAvailable &&
+      ${SHOW_UPDATE_AVAILABLE_BANNER &&
+      updateAvailable &&
       updateAvailable.latestVersion !== updateAvailable.currentVersion &&
       !isDismissed(updateAvailable)
         ? html`<div class="update-banner callout danger" role="alert">
